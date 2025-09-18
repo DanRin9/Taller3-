@@ -6,6 +6,7 @@ import org.json.JSONObject;
 
 import uniandes.dpoo.aerolinea.modelo.cliente.Cliente;
 import uniandes.dpoo.aerolinea.modelo.tarifas.CalculadoraTarifas;
+import uniandes.dpoo.aerolinea.tiquetes.GeneradorTiquetes;
 import uniandes.dpoo.aerolinea.tiquetes.Tiquete;
 
 
@@ -38,9 +39,31 @@ public class Vuelo {
 		return this.tiquetes.values();
 	}
 	
-	public int venderTiquietes(Cliente cliente, CalculadoraTarifas calculadora, int cantidad) {
-		return 0;
-	}
+	public int venderTiquetes(Cliente cliente, CalculadoraTarifas calculadora, int cantidad) {
+
+
+		int tarifa = calculadora.calcularTarifa(this, cliente);
+
+		int valorTotal = cantidad * tarifa;
+
+
+		for (int i = 0; i < cantidad; i++) {
+
+
+		Tiquete nTiquete = GeneradorTiquetes.generarTiquete(this, cliente, tarifa);
+
+		nTiquete.marcarComoUsado();
+
+		this.tiquetes.put(nTiquete.getCodigo(), nTiquete);
+
+
+		}
+
+
+		return valorTotal;
+
+
+		}
 	
 	public boolean equals(Object obj) {
 		return false;

@@ -276,141 +276,279 @@ public class Aerolinea
      * @throws Exception Lanza esta excepción si hay algún problema con los datos suministrados
      */
     public void programarVuelo( String fecha, String codigoRuta, String nombreAvion ) throws Exception
+
     {
-        // TODO Implementar el método
-    	Ruta ruta = getRuta(codigoRuta);
-    	Avion avion = null;
-    	Iterator<Avion> it = aviones.iterator();
-        while (it.hasNext()) {
-        	Avion av = it.next();
-        	if (av.getNombre().equals(nombreAvion)) {
-        		avion = av;
-        	}
-        }
 
-      
-		if (ruta == null || avion == null) {
-            throw new Exception("Ruta o avión no encontrados");
-        }
 
-        for (Vuelo v : vuelos) {
-            if (v.getFecha().equals(fecha) && v.getAvion().equals(avion)) {
-          
-                String inicio1 = v.getRuta().getHoraSalida();
-                String fin1 = v.getRuta().getHoraLlegada();
-                String inicio2 = ruta.getHoraSalida();
-                String fin2 = ruta.getHoraLlegada();
-                
-                int inicio = Integer.parseInt(inicio1);
-                int fin = Integer.parseInt(fin1);
-                int inicio3 = Integer.parseInt(inicio2);
-                int fin3 = Integer.parseInt(fin2);
-                
-                
-                
-                
+    /*
 
-                if (!(fin3 <= inicio || inicio3 >= fin)) {
-                    throw new Exception("El avión ya está ocupado en ese horario");
-                }
-            }
-        }
+    * Buscar avion deseado
 
-        Vuelo nuevo = new Vuelo(ruta,fecha, avion);
-        vuelos.add(nuevo);
+    */
 
-    	
-    	
+    boolean found = false;
+
+    int avionIndex = -1;
+
+    int pos = 0;
+
+    Iterator<Avion> aviones = this.aviones.iterator();
+
+
+    while (found == false && aviones.hasNext()) {
+
+
+    Avion nAvion = aviones.next();
+
+    String nNombreAvion = nAvion.getNombre();
+
+
+    if (nombreAvion.equals(nNombreAvion)) {
+
+    found = true;
+
+    avionIndex = pos;
+
     }
 
+
+    pos++;
+
+
+    }
+
+
+    if (found) {
+
+
+    /*
+
+    * Buscar ruta deseada y verificar si el avion 
+
+    */
+
+    Ruta rutaDeseada = this.rutas.get(codigoRuta);
+
+
+    if (rutaDeseada == null) {
+
+    throw new Exception("Ruta inexistente...");
+
+    }
+
+
+    int horaSalidaDeseada = Integer.parseInt(rutaDeseada.getHoraSalida());
+
+    int horaLlegadaDeseada = Integer.parseInt(rutaDeseada.getHoraLlegada());
+
+
+    /*
+
+    * Buscar en los vuelos la disponibilidad
+
+    */
+
+    boolean ocupado = false;
+
+    Iterator<Vuelo> vuelos = this.vuelos.iterator();
+
+
+    while (ocupado == false && vuelos.hasNext()) {
+
+
+    Vuelo nVuelo = vuelos.next();
+
+
+    String nNombreAvion = nVuelo.getAvion().getNombre();
+
+    String nFecha = nVuelo.getFecha();
+
+
+    if (nombreAvion.equals(nNombreAvion) && nFecha == fecha) {
+
+
+    int nHoraSalida = Integer.parseInt(nVuelo.getRuta().getHoraSalida());
+
+    int nHoraLlegada = Integer.parseInt(nVuelo.getRuta().getHoraLlegada());
+
+
+    if (nHoraSalida < horaLlegadaDeseada && nHoraLlegada < horaSalidaDeseada) {
+
+    ocupado = true;
+
+    }
+
+
+    }
+
+
+    }
+
+
+    if (!ocupado) {
+
+
+    /*
+
+    * Añadir vuelo a lista de vuelos
+
+    */
+
+    Avion avion = this.aviones.get(avionIndex);
+
+    Vuelo vuelo = new Vuelo(rutaDeseada, fecha, avion);
+
+    this.vuelos.add(vuelo);
+
+
+    } else {
+
+    throw new Exception("No hay vuelo en tal fecha y hora disponible...");
+
+    }
+
+
+    } else {
+
+    throw new Exception("Avion no encontrado...");
+
+    }
+
+
+    }
+
+
+
     /**
-     * Vende una cierta cantidad de tiquetes para un vuelo, verificando que la información sea correcta.
-     * 
-     * Los tiquetes deben quedar asociados al vuelo y al cliente.
-     * 
-     * Según la fecha del vuelo, se deben usar las tarifas de temporada baja (enero a mayo y septiembre a noviembre) o las de temporada alta (el resto del año).
-     * 
-     * @param identificadorCliente El identificador del cliente al cual se le venden los tiquetes
-     * @param fecha La fecha en la que se realiza el vuelo para el que se van a vender los tiquetes
-     * @param codigoRuta El código de la ruta para el que se van a vender los tiquetes
-     * @param cantidad La cantidad de tiquetes que se quieren comprar
-     * @return El valor total de los tiquetes vendidos
-     * @throws VueloSobrevendidoException Se lanza esta excepción si no hay suficiente espacio en el vuelo para todos los pasajeros
-     * @throws Exception Se lanza esta excepción para indicar que no se pudieron vender los tiquetes por algún otro motivo
-     */
+
+    * Vende una cierta cantidad de tiquetes para un vuelo, verificando que la información sea correcta.
+
+    * 
+
+    * Los tiquetes deben quedar asociados al vuelo y al cliente.
+
+    * 
+
+    * Según la fecha del vuelo, se deben usar las tarifas de temporada baja (enero a mayo y septiembre a noviembre) o las de temporada alta (el resto del año).
+
+    * 
+
+    * @param identificadorCliente El identificador del cliente al cual se le venden los tiquetes
+
+    * @param fecha La fecha en la que se realiza el vuelo para el que se van a vender los tiquetes
+
+    * @param codigoRuta El código de la ruta para el que se van a vender los tiquetes
+
+    * @param cantidad La cantidad de tiquetes que se quieren comprar
+
+    * @return El valor total de los tiquetes vendidos
+
+    * @throws VueloSobrevendidoException Se lanza esta excepción si no hay suficiente espacio en el vuelo para todos los pasajeros
+
+    * @throws Exception Se lanza esta excepción para indicar que no se pudieron vender los tiquetes por algún otro motivo
+
+    */
+
     public int venderTiquetes( String identificadorCliente, String fecha, String codigoRuta, int cantidad ) throws VueloSobrevendidoException, Exception
+
     {
-        // TODO Implementar el método
-    	Vuelo vuelo = getVuelo(codigoRuta, fecha);
-        Cliente cliente = getCliente(identificadorCliente);
 
-        if (vuelo == null || cliente == null) {
-            throw new Exception("Vuelo o cliente no encontrados");
-        }
+    Iterator<Vuelo> vuelos = this.vuelos.iterator();
 
-       
-        CalculadoraTarifas calculadora;
-        
+    boolean found = false;
 
-        String[] partes = fecha.split("/");
+    Vuelo vuelo = null;
 
 
-        int mes = Integer.parseInt(partes[1]);
-        
-        if (mes >= 1 && mes <= 5 || (mes >= 9 && mes <= 11)) {
-            calculadora = new CalculadoraTarifasTemporadaBaja();
-        } else {
-            calculadora = new CalculadoraTarifasTemporadaAlta();
-        }
+    while (vuelos.hasNext() && found == false) {
 
-        int total = 0;
-        for (int i = 0; i < cantidad; i++) {
-            Tiquete t = new Tiquete("m", vuelo, cliente, 0);
-            int tarifa = calculadora.calcularTarifa(vuelo, cliente);
-      
 
-            total += tarifa;
-        }
+    Vuelo nVuelo = vuelos.next();
 
-        return total;
+    if (fecha.equalsIgnoreCase(nVuelo.getFecha()) && codigoRuta.equals(nVuelo.getRuta().getCodigoRuta())){
+
+    found = true;
+
+    vuelo = nVuelo;
+
+
     }
 
+    }
+
+
+    if (vuelo == null || !found) {
+
+    throw new Exception("Vuelo no encontrado...");
+
+
+    } else {
+
+
+    int capacidad = vuelo.getAvion().getCapacidad();
+
+    int vendidos = vuelo.getTiquetes().size();
+
+
+    if ((vendidos + cantidad) > capacidad) {
+
+    throw new VueloSobrevendidoException(vuelo);
+
+    }
+
+
+    Cliente cliente = this.clientes.get(identificadorCliente);
+
+
+    // Pasar calculadora correcta
+
+    return vuelo.venderTiquetes(cliente, null, cantidad);
+
+
+    }
+
+    }
+
+
+
     /**
-     * Registra que un cierto vuelo fue realizado
-     * @param fecha La fecha del vuelo
-     * @param codigoRuta El código de la ruta que recorrió el vuelo
-     */
+
+    * Registra que un cierto vuelo fue realizado
+
+    * @param fecha La fecha del vuelo
+
+    * @param codigoRuta El código de la ruta que recorrió el vuelo
+
+    */
+
     public void registrarVueloRealizado( String fecha, String codigoRuta )
+
     {
-        // TODO Implementar el método
-    	Vuelo vuelo = getVuelo(fecha, codigoRuta);
-        if (vuelo == null) return;
 
-        for (Tiquete t : vuelo.getTiquietes()) {
-            Cliente c = t.getCliente();
-            c.agregarTiquete(t);
-        }
+    this.vuelos.remove(this.getVuelo(codigoRuta, fecha));
 
-       
     }
+
+
 
     /**
-     * Calcula cuánto valen los tiquetes que ya compró un cliente dado y que todavía no ha utilizado
-     * @param identificadorCliente El identificador del cliente
-     * @return La suma de lo que pagó el cliente por los tiquetes sin usar
-     */
-    public String consultarSaldoPendienteCliente( String identificadorCliente )
+
+    * Calcula cuánto valen los tiquetes que ya compró un cliente dado y que todavía no ha utilizado
+
+    * @param identificadorCliente El identificador del cliente
+
+    * @return La suma de lo que pagó el cliente por los tiquetes sin usar
+
+    */
+
+    public int consultarSaldoPendienteCliente( String identificadorCliente )
+
     {
-        // TODO Implementar el método
-    	Cliente cliente = getCliente(identificadorCliente);
-        if (cliente == null) return "0";
 
-        int total = 0;
-        for (Tiquete t : getTiquetes()) {
-            total += t.getTarifa();
-        }
+    return this.clientes.get(identificadorCliente).calcularValorTotalTiquetes();
 
-        return String.valueOf(total);
     }
 
-}
+
+
+    }
