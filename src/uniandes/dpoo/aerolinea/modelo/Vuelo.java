@@ -2,7 +2,10 @@ package uniandes.dpoo.aerolinea.modelo;
 
 import java.util.*;
 
+import org.json.JSONObject;
+
 import uniandes.dpoo.aerolinea.modelo.cliente.Cliente;
+import uniandes.dpoo.aerolinea.modelo.tarifas.CalculadoraTarifas;
 import uniandes.dpoo.aerolinea.tiquetes.Tiquete;
 
 
@@ -13,8 +16,8 @@ public class Vuelo {
 	private Ruta ruta;
 	private Map<String, Tiquete> tiquetes;
 	
-	public Vuelo(Avion avion, String fecha) {
-		
+	public Vuelo(Ruta ruta, String fecha, Avion avion) {
+		this.ruta = ruta;
 		this.avion = avion;
 		this.fecha = fecha;
 	}
@@ -36,11 +39,32 @@ public class Vuelo {
 	}
 	
 	public int venderTiquietes(Cliente cliente, CalculadoraTarifas calculadora, int cantidad) {
-		
+		return 0;
 	}
 	
 	public boolean equals(Object obj) {
-		return ;
+		return false;
+	}
+	
+	public JSONObject toJSON() {
+		JSONObject jVuelo = new JSONObject();
+		jVuelo.put("Ruta", getRuta().toJSON());
+		jVuelo.put("fecha", this.fecha);
+		jVuelo.put("Avion",getAvion().toJSON());
+		
+		return jVuelo;
+	}
+	
+	public static Vuelo fromJSON (JSONObject jVuelo) {
+		
+		Ruta ruta = Ruta.fromJSON(jVuelo.getJSONObject("Ruta"));
+		String fecha = jVuelo.getString("fecha");
+		Avion avion = Avion.fromJSON(jVuelo.getJSONObject("Avion"));
+		
+		return new Vuelo(ruta, fecha, avion);
+		
+		
+		
 	}
 	
 	

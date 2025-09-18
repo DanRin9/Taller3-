@@ -3,6 +3,8 @@ package uniandes.dpoo.aerolinea.modelo;
 import java.util.HashSet;
 import java.util.Set;
 
+import org.json.JSONObject;
+
 import uniandes.dpoo.aerolinea.exceptions.AeropuertoDuplicadoException;
 
 /**
@@ -82,6 +84,27 @@ public class Aeropuerto
 
 	public static Set<String> getCodigosUtilizados() {
 		return codigosUtilizados;
+	}
+	
+	public JSONObject toJSON () {
+		JSONObject jAero = new JSONObject();
+		jAero.put("nombre", getNombre());
+		jAero.put("codigo", getCodigo());
+		jAero.put("nombreCiudad", getNombreCiudad());
+		jAero.put("latitud", getLatitud());
+		jAero.put("longitud", getLongitud());
+		
+		return jAero;
+	}
+	
+	public static Aeropuerto fromJSON(JSONObject jAero) {
+		String nombre = jAero.getString("nombre");
+		String codigo = jAero.getString("codigo");
+		String nombreCiudad = jAero.getString("nombreCiudad");
+		double latitud = jAero.getDouble("latitud");
+		double longitud = jAero.getDouble("longitud");
+		
+		return new Aeropuerto(nombre, codigo, nombreCiudad, latitud, longitud);
 	}
 
 	

@@ -1,5 +1,6 @@
 package uniandes.dpoo.aerolinea.modelo.cliente;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import uniandes.dpoo.aerolinea.modelo.Vuelo;
@@ -12,6 +13,12 @@ public class ClienteNatural extends Cliente{
 	
 	public ClienteNatural(List<Tiquete> tiquetesSinUsar, List<Tiquete> tiquetesUsados, String nombre) {
 		super(tiquetesSinUsar, tiquetesUsados);
+		this.nombre = nombre;
+		
+	}
+	
+	public ClienteNatural(String nombre) {
+		super(new ArrayList<Tiquete>(), new ArrayList<Tiquete>());
 		this.nombre = nombre;
 		
 	}
@@ -28,7 +35,7 @@ public class ClienteNatural extends Cliente{
 	@Override
 	public String getIdentificador() {
 		
-		return this.nombre;
+		return "NAT-" + nombre.toUpperCase();
 	}
 
 

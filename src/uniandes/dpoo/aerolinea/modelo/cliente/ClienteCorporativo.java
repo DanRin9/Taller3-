@@ -87,6 +87,6 @@ public class ClienteCorporativo extends Cliente
 	@Override
 	public String getIdentificador() {
 		// TODO Auto-generated method stub
-		return this.nombreEmpresa;
+		return "COR-" + nombreEmpresa.toUpperCase() + "-" + tamanoEmpresa;
 	}
 }

@@ -151,6 +151,9 @@ public class PersistenciaTiquetesJson implements IPersistenciaTiquetes
      * @throws InformacionInconsistenteTiqueteException Lanza esta excepción si la información de alguno de los tiquetes no es consistente con el resto de elementos de la
      *         aerolínea (ej. es un tiquete para un vuelo que no existe, o fue comprado por un cliente que no existe, etc.)
      */
+    
+    
+    
     private void cargarTiquetes( Aerolinea aerolinea, JSONArray jTiquetes ) throws InformacionInconsistenteTiqueteException
     {
         int numTiquetes = jTiquetes.length( );

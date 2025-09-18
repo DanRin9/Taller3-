@@ -16,6 +16,13 @@ public abstract class Cliente {
 		this.tiquetesUsados = tiquetesUsados;
 	}
 	
+	public Cliente() {
+		
+		this.tiquetesSinUsar = new ArrayList<Tiquete>();
+		this.tiquetesUsados = new ArrayList<Tiquete>();;
+	}
+	
+	
 	public abstract String getTipoCliente();
 	
 	public abstract String getIdentificador(); 
@@ -45,7 +52,9 @@ public abstract class Cliente {
 		Iterator<Tiquete> it = tiquetes.iterator();
 		while(it.hasNext()) {
 			Tiquete tiquete = it.next();
+			tiquete.getCliente().getIdentificador().equals(getIdentificador());
 			tiquete.marcarComoUsado();
+			
 		}
 	}
 	

@@ -5,6 +5,8 @@ package uniandes.dpoo.aerolinea.modelo;
  */
 import java.util.*;
 
+import org.json.JSONObject;
+
 public class Ruta
 {
     // TODO completar
@@ -52,11 +54,19 @@ public class Ruta
         return horas;
     }
     
-    public int getDuracion(String horaCompleta) {
+    public int getDuracion() {
     	
-    	int horas = getHoras(horaCompleta);
-    	int minutos = getMinutos(horaCompleta);
-    	return (horas * 60) + minutos;
+    	int salidaMinutos = getHoras(this.horaSalida) * 60 + getMinutos(this.horaSalida);
+        int llegadaMinutos = getHoras(this.horaLlegada) * 60 + getMinutos(this.horaLlegada);
+
+        int duracion = llegadaMinutos - salidaMinutos;
+
+       
+        if (duracion < 0) {
+            duracion += 24 * 60; 
+        }
+
+        return duracion;
     	
     }
 
@@ -78,6 +88,29 @@ public class Ruta
 
 	public String getCodigoRuta() {
 		return codigoRuta;
+	}
+	
+	public JSONObject toJSON () {
+		JSONObject jRuta = new JSONObject();
+		jRuta.put("horaSalida", getHoraSalida());
+		jRuta.put("horaLlegada", getHoraLlegada());
+		jRuta.put("codigo", getCodigoRuta());
+		jRuta.put("origen", getOrigen().toJSON());
+		jRuta.put("destino", getDestino().toJSON());
+		
+		return jRuta;
+	}
+	
+	
+	public static Ruta fromJSON(JSONObject jRuta) {
+		String horaSalida = jRuta.getString("horaSalida");
+		String horaLlegada = jRuta.getString("horaLlegada");
+		String codigo = jRuta.getString("codigo");
+		Aeropuerto origen = Aeropuerto.fromJSON(jRuta.getJSONObject("origen"));
+		Aeropuerto destino = Aeropuerto.fromJSON(jRuta.getJSONObject("destino"));
+		
+		return new Ruta(origen, destino, horaSalida, horaLlegada, codigo);
+		
 	}
 
     
